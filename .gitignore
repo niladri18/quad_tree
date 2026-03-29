@@ -1,0 +1,13 @@
+build/
+
+quadtree.svg
+quadtree_points.dat
+quadtree_rectangles.dat
+quadtree_plot.gnuplot
+
+*.out
+a.out
+
+.pytest_cache/
+__pycache__/
+*.pyc

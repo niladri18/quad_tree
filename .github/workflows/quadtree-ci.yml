@@ -1,0 +1,44 @@
+name: Quadtree CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -S . -B build
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Verify generated visualization files
+        working-directory: build
+        run: |
+          test -f quadtree.svg
+          test -f quadtree_points.dat
+          test -f quadtree_rectangles.dat
+          test -f quadtree_plot.gnuplot
+
+      - name: Upload visualization artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: quadtree-outputs
+          path: |
+            build/quadtree.svg
+            build/quadtree_points.dat
+            build/quadtree_rectangles.dat
+            build/quadtree_plot.gnuplot
