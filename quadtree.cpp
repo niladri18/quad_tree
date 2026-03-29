@@ -6,8 +6,6 @@
 #include <string>
 #include <vector>
 
-using namespace std;
-
 struct Point {
     float x;
     float y;
@@ -51,13 +49,13 @@ class QTree {
     Rectangle boundary;
     int capacity;
     bool divided = false;
-    vector<Point> point_list;
-    unique_ptr<QTree> ne;
-    unique_ptr<QTree> se;
-    unique_ptr<QTree> nw;
-    unique_ptr<QTree> sw;
+    std::vector<Point> point_list;
+    std::unique_ptr<QTree> ne;
+    std::unique_ptr<QTree> se;
+    std::unique_ptr<QTree> nw;
+    std::unique_ptr<QTree> sw;
 
-    void collect_rectangles(vector<Rectangle>& rectangles) const {
+    void collect_rectangles(std::vector<Rectangle>& rectangles) const {
         rectangles.push_back(boundary);
         if (!divided) {
             return;
@@ -69,7 +67,7 @@ class QTree {
         sw->collect_rectangles(rectangles);
     }
 
-    void collect_points(vector<Point>& points) const {
+    void collect_points(std::vector<Point>& points) const {
         points.insert(points.end(), point_list.begin(), point_list.end());
         if (!divided) {
             return;
@@ -93,13 +91,13 @@ public:
         Rectangle nw_boundary(boundary.get_x() - child_width, boundary.get_y() + child_height, child_width, child_height);
         Rectangle sw_boundary(boundary.get_x() - child_width, boundary.get_y() - child_height, child_width, child_height);
 
-        ne = make_unique<QTree>(ne_boundary, capacity);
-        se = make_unique<QTree>(se_boundary, capacity);
-        nw = make_unique<QTree>(nw_boundary, capacity);
-        sw = make_unique<QTree>(sw_boundary, capacity);
+        ne = std::make_unique<QTree>(ne_boundary, capacity);
+        se = std::make_unique<QTree>(se_boundary, capacity);
+        nw = std::make_unique<QTree>(nw_boundary, capacity);
+        sw = std::make_unique<QTree>(sw_boundary, capacity);
         divided = true;
 
-        vector<Point> existing_points = point_list;
+        std::vector<Point> existing_points = point_list;
         point_list.clear();
         for (const Point& point : existing_points) {
             insert(point);
@@ -123,15 +121,15 @@ public:
         return ne->insert(point) || se->insert(point) || nw->insert(point) || sw->insert(point);
     }
 
-    void export_svg(const string& file_name, int canvas_width = 600, int canvas_height = 600) const {
-        ofstream svg(file_name);
+    void export_svg(const std::string& file_name, int canvas_width = 600, int canvas_height = 600) const {
+        std::ofstream svg(file_name);
         if (!svg.is_open()) {
-            cerr << "Unable to open output file: " << file_name << endl;
+            std::cerr << "Unable to open output file: " << file_name << std::endl;
             return;
         }
 
-        vector<Rectangle> rectangles;
-        vector<Point> points;
+        std::vector<Rectangle> rectangles;
+        std::vector<Point> points;
         collect_rectangles(rectangles);
         collect_points(points);
 
@@ -171,18 +169,18 @@ public:
         svg << "</svg>\n";
     }
 
-    void export_gnuplot(const string& points_file, const string& rectangles_file, const string& script_file) const {
-        vector<Rectangle> rectangles;
-        vector<Point> points;
+    void export_gnuplot(const std::string& points_file, const std::string& rectangles_file, const std::string& script_file) const {
+        std::vector<Rectangle> rectangles;
+        std::vector<Point> points;
         collect_rectangles(rectangles);
         collect_points(points);
 
-        ofstream points_stream(points_file);
-        ofstream rectangles_stream(rectangles_file);
-        ofstream script_stream(script_file);
+        std::ofstream points_stream(points_file);
+        std::ofstream rectangles_stream(rectangles_file);
+        std::ofstream script_stream(script_file);
 
         if (!points_stream.is_open() || !rectangles_stream.is_open() || !script_stream.is_open()) {
-            cerr << "Unable to open one or more Gnuplot output files." << endl;
+            std::cerr << "Unable to open one or more Gnuplot output files." << std::endl;
             return;
         }
 
@@ -222,14 +220,14 @@ public:
 
 int main(int argc, char* argv[]) {
     Point p(1, 1);
-    cout << p.x << "," << p.y << endl;
+    std::cout << p.x << "," << p.y << std::endl;
 
     Rectangle boundary(200, 200, 200, 200);
     QTree qt(boundary, 4);
 
-    random_device rd;
-    mt19937 gen(rd());
-    uniform_real_distribution<float> dist(0.0f, 400.0f);
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_real_distribution<float> dist(0.0f, 400.0f);
 
     for (int i = 0; i < 100; i++) {
         qt.insert(Point(dist(gen), dist(gen)));
@@ -237,29 +235,29 @@ int main(int argc, char* argv[]) {
 
     bool launch_gnuplot = false;
     for (int i = 1; i < argc; i++) {
-        if (string(argv[i]) == "--plot") {
+        if (std::string(argv[i]) == "--plot") {
             launch_gnuplot = true;
         }
     }
 
-    const string svg_file = "quadtree.svg";
-    const string points_file = "quadtree_points.dat";
-    const string rectangles_file = "quadtree_rectangles.dat";
-    const string script_file = "quadtree_plot.gnuplot";
+    const std::string svg_file = "quadtree.svg";
+    const std::string points_file = "quadtree_points.dat";
+    const std::string rectangles_file = "quadtree_rectangles.dat";
+    const std::string script_file = "quadtree_plot.gnuplot";
 
     qt.export_svg(svg_file);
     qt.export_gnuplot(points_file, rectangles_file, script_file);
 
-    cout << "SVG written to " << svg_file << endl;
-    cout << "Gnuplot files written to " << script_file << endl;
+    std::cout << "SVG written to " << svg_file << std::endl;
+    std::cout << "Gnuplot files written to " << script_file << std::endl;
 
     if (launch_gnuplot) {
-        int gnuplot_status = system((string("gnuplot -persist ") + script_file).c_str());
+        int gnuplot_status = system((std::string("gnuplot -persist ") + script_file).c_str());
         if (gnuplot_status != 0) {
-            cerr << "Unable to launch gnuplot automatically. Run: gnuplot -persist " << script_file << endl;
+            std::cerr << "Unable to launch gnuplot automatically. Run: gnuplot -persist " << script_file << std::endl;
         }
     } else {
-        cout << "Run with --plot to open the Gnuplot window automatically." << endl;
+        std::cout << "Run with --plot to open the Gnuplot window automatically." << std::endl;
     }
 
     return 0;
